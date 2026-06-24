@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>0xArxn // Protocol Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#00d2ff",
+                        "surface-container": "#122131",
+                        "on-background": "#d4e4fa",
+                        "tertiary-fixed-dim": "#c8c6c8",
+                        "primary-fixed-dim": "#47d6ff",
+                        "on-tertiary": "#313032",
+                        "surface-bright": "#2c3a4c",
+                        "on-secondary-container": "#ddcdff",
+                        "on-primary-fixed-variant": "#004e60",
+                        "outline-variant": "#3c494e",
+                        "tertiary-fixed": "#e5e1e4",
+                        "on-tertiary-fixed-variant": "#474649",
+                        "secondary-fixed-dim": "#d1bcff",
+                        "inverse-surface": "#d4e4fa",
+                        "secondary-container": "#7000ff",
+                        "surface": "#051424",
+                        "on-error": "#690005",
+                        "surface-container-high": "#1c2b3c",
+                        "primary-fixed": "#b6ebff",
+                        "surface-container-highest": "#273647",
+                        "on-surface": "#d4e4fa",
+                        "on-tertiary-container": "#4f4e51",
+                        "surface-container-low": "#0d1c2d",
+                        "outline": "#859399",
+                        "tertiary-container": "#c3c0c3",
+                        "error": "#ffb4ab",
+                        "error-container": "#93000a",
+                        "surface-tint": "#47d6ff",
+                        "tertiary": "#dfdcdf",
+                        "surface-container-lowest": "#010f1f",
+                        "inverse-primary": "#00677f",
+                        "background": "#051424",
+                        "surface-dim": "#051424",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-container": "#00566a",
+                        "secondary": "#d1bcff",
+                        "on-primary": "#003543",
+                        "on-secondary-fixed": "#23005b",
+                        "on-surface-variant": "#bbc9cf",
+                        "surface-variant": "#273647",
+                        "secondary-fixed": "#e9ddff",
+                        "inverse-on-surface": "#233143",
+                        "on-tertiary-fixed": "#1c1b1d",
+                        "on-secondary": "#3c0090",
+                        "primary": "#a5e7ff",
+                        "on-secondary-fixed-variant": "#5700c9",
+                        "on-primary-fixed": "#001f28"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-desktop": "40px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["JetBrains Mono"],
+                        "label-caps": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["JetBrains Mono"],
+                        "headline-lg": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "500"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #051424;
+            color: #d4e4fa;
+            scroll-behavior: smooth;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(71, 214, 255, 0.15);
+        }
+        .neon-text-glow {
+            text-shadow: 0 0 10px rgba(71, 214, 255, 0.6), 0 0 20px rgba(71, 214, 255, 0.4);
+        }
+        .neon-border-glow:hover {
+            box-shadow: 0 0 15px rgba(71, 214, 255, 0.4);
+            border-color: rgba(71, 214, 255, 0.8);
+        }
+        .scanline-overlay {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #47d6ff; }
+        }
+        .typing-effect {
+            overflow: hidden;
+            border-right: .15em solid #47d6ff;
+            white-space: nowrap;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        .dot-matrix {
+            background-image: radial-gradient(rgba(71, 214, 255, 0.1) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+<!-- Global Background Shader -->
+<!-- STITCH_SHADER_START:ANIMATION_2 class="fixed inset-0 w-full h-full opacity-40 z-0 pointer-events-none" -->
+<div class="fixed inset-0 w-full h-full opacity-40 z-0 pointer-events-none" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_2" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_2');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+float grid(vec2 uv, float res) {
+    vec2 grid = fract(uv * res);
+    return 1.0 - smoothstep(0.0, 0.05, min(grid.x, grid.y));
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 center = u_mouse / u_resolution;
+    
+    // Background color
+    vec3 color = vec3(0.02, 0.04, 0.08); // Very dark blue/black
+    
+    // Animated grid
+    float g1 = grid(uv + vec2(u_time * 0.02, u_time * 0.01), 10.0);
+    color += g1 * vec3(0.0, 0.5, 1.0) * 0.1;
+    
+    // Pulse effect
+    float dist = distance(uv, center);
+    float pulse = sin(u_time * 1.5 - dist * 10.0) * 0.5 + 0.5;
+    color += pulse * vec3(0.0, 0.8, 1.0) * 0.05 * (1.0 - dist);
+    
+    // Glow at mouse position
+    float mGlow = smoothstep(0.3, 0.0, length(uv - center));
+    color += mGlow * vec3(0.0, 0.4, 0.8) * 0.2;
+
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_2 -->
+<div class="fixed inset-0 dot-matrix opacity-20 pointer-events-none z-0"></div>
+<div class="fixed inset-0 scanline-overlay opacity-30 z-0 pointer-events-none"></div>
+<!-- Navigation -->
+<header class="fixed top-0 w-full z-50 bg-white/5 backdrop-blur-xl border-b border-white/10 shadow-[0_0_15px_rgba(71,214,255,0.15)]">
+<nav class="flex justify-between items-center px-margin-desktop py-4 w-full max-w-container-max mx-auto">
+<div class="font-headline-lg text-headline-lg text-primary-fixed-dim tracking-tighter">0xArxn</div>
+<div class="hidden md:flex gap-gutter items-center">
+<a class="text-on-surface-variant hover:text-primary-fixed-dim hover:drop-shadow-[0_0_8px_#47d6ff] transition-all font-label-caps text-label-caps" href="#projects">Projects</a>
+<a class="text-on-surface-variant hover:text-primary-fixed-dim hover:drop-shadow-[0_0_8px_#47d6ff] transition-all font-label-caps text-label-caps" href="#skills">Skills</a>
+<a class="text-on-surface-variant hover:text-primary-fixed-dim hover:drop-shadow-[0_0_8px_#47d6ff] transition-all font-label-caps text-label-caps" href="#goals">Terminal</a>
+<a class="text-on-surface-variant hover:text-primary-fixed-dim hover:drop-shadow-[0_0_8px_#47d6ff] transition-all font-label-caps text-label-caps" href="#contact">Connect</a>
+<button class="bg-primary-fixed-dim text-on-primary-fixed font-label-caps text-label-caps px-6 py-2 rounded-lg hover:scale-105 active:scale-95 transition-all shadow-[0_0_10px_rgba(71,214,255,0.3)]">RESUME</button>
+</div>
+<!-- Mobile Menu Toggle (Simplified) -->
+<button class="md:hidden text-primary-fixed-dim">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</nav>
+</header>
+<main class="relative z-10 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-32">
+<!-- Hero Section -->
+<section class="min-h-[819px] flex flex-col justify-center items-start">
+<div class="glass-panel p-8 md:p-12 rounded-xl max-w-3xl border-l-4 border-l-primary-fixed-dim">
+<h1 class="font-headline-xl text-headline-xl md:text-[64px] text-primary-fixed-dim neon-text-glow mb-4">
+                    0xArxn
+                </h1>
+<div class="inline-block mb-6">
+<p class="typing-effect font-code-sm text-code-sm text-secondary-fixed-dim" id="typing-text">
+                        Student • Python Learner • Future App Developer
+                    </p>
+</div>
+<p class="text-on-surface-variant font-body-md text-body-md mb-10 leading-relaxed opacity-90">
+                    Welcome to 0xArxn. I am Arun, a student passionate about coding, technology, web development, and app development. Follow my journey as I learn, build projects, and grow as a developer.
+                </p>
+<div class="flex flex-col sm:flex-row gap-gutter">
+<a class="px-8 py-3 bg-primary-fixed-dim text-on-primary-fixed rounded font-label-caps text-label-caps flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-[0_0_20px_rgba(71,214,255,0.4)]" href="https://instagram.com/0xarunn">
+                        Follow on Instagram
+                    </a>
+<a class="px-8 py-3 border border-primary-fixed-dim text-primary-fixed-dim rounded font-label-caps text-label-caps flex items-center justify-center gap-2 hover:bg-primary-fixed-dim/10 transition-all neon-border-glow" href="#projects">
+                        View Projects
+                    </a>
+</div>
+</div>
+</section>
+<!-- About Section -->
+<section class="py-24" id="about">
+<div class="grid md:grid-cols-2 gap-12 items-center">
+<div class="relative group">
+<div class="absolute -inset-1 bg-gradient-to-r from-primary-fixed-dim to-secondary-container rounded-xl blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+<div class="relative glass-panel rounded-xl overflow-hidden aspect-square flex items-center justify-center border border-white/5">
+<div class="absolute inset-0 bg-[url('placeholder')] bg-cover bg-center grayscale contrast-125" data-alt="A cinematic, high-contrast black and white photograph of a young developer working in a dimly lit tech office. The scene features multiple monitors with scrolling code, futuristic server racks in the background with subtle blue glowing status lights, and a focused atmosphere. The style is moody, professional, and captures the essence of early-career dedication to digital craftsmanship."></div>
+<div class="absolute inset-0 bg-primary-fixed-dim/10 mix-blend-overlay"></div>
+<div class="z-10 p-6 glass-panel text-primary-fixed-dim font-code-sm text-code-sm border-none">
+                            [STATUS]: ANALYZING_CORE_PROTOCOL...
+                        </div>
+</div>
+</div>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary-fixed-dim mb-6 flex items-center gap-3">
+<span class="material-symbols-outlined text-4xl">fingerprint</span>
+                        Identity_Data
+                    </h2>
+<p class="text-on-surface-variant text-headline-lg-mobile md:text-body-md leading-loose mb-8 font-light italic">
+                        "I am a student currently learning Python and web development. My goal is to score 90%+ in Class 10, publish my own apps, and build a successful online presence."
+                    </p>
+<div class="grid grid-cols-2 gap-gutter">
+<div class="glass-panel p-4 rounded border-l-2 border-primary-fixed-dim">
+<div class="text-primary-fixed-dim font-label-caps text-label-caps mb-1">Focus</div>
+<div class="text-on-surface font-headline-lg-mobile">Python Dev</div>
+</div>
+<div class="glass-panel p-4 rounded border-l-2 border-secondary-fixed-dim">
+<div class="text-secondary-fixed-dim font-label-caps text-label-caps mb-1">Current Gear</div>
+<div class="text-on-surface font-headline-lg-mobile">Web Stack</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Skills Grid Section -->
+<section class="py-24" id="skills">
+<h2 class="font-headline-lg text-headline-lg text-primary-fixed-dim mb-12 text-center">Tech_Arsenal</h2>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-gutter">
+<!-- Python -->
+<div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center gap-4 group hover:-translate-y-2 transition-transform">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-primary-fixed-dim/10 group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Python</span>
+</div>
+<!-- HTML -->
+<div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center gap-4 group hover:-translate-y-2 transition-transform">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-primary-fixed-dim/10 group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-3xl">code</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">HTML</span>
+</div>
+<!-- CSS -->
+<div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center gap-4 group hover:-translate-y-2 transition-transform">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-primary-fixed-dim/10 group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-3xl">css</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">CSS</span>
+</div>
+<!-- JS Learning -->
+<div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center gap-4 group hover:-translate-y-2 transition-transform opacity-80">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-secondary-fixed-dim/10 group-hover:bg-secondary-fixed-dim group-hover:text-on-secondary transition-colors">
+<span class="material-symbols-outlined text-3xl">javascript</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-label-caps text-label-caps text-on-surface">JavaScript</span>
+<span class="text-[10px] text-secondary-fixed-dim uppercase tracking-widest mt-1">Learning</span>
+</div>
+</div>
+<!-- App Dev -->
+<div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center gap-4 group hover:-translate-y-2 transition-transform opacity-80">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-secondary-fixed-dim/10 group-hover:bg-secondary-fixed-dim group-hover:text-on-secondary transition-colors">
+<span class="material-symbols-outlined text-3xl">smartphone</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-label-caps text-label-caps text-on-surface">App Dev</span>
+<span class="text-[10px] text-secondary-fixed-dim uppercase tracking-widest mt-1">Learning</span>
+</div>
+</div>
+<!-- Git -->
+<div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center gap-4 group hover:-translate-y-2 transition-transform opacity-80">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-secondary-fixed-dim/10 group-hover:bg-secondary-fixed-dim group-hover:text-on-secondary transition-colors">
+<span class="material-symbols-outlined text-3xl">fork_right</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-label-caps text-label-caps text-on-surface">Git/Hub</span>
+<span class="text-[10px] text-secondary-fixed-dim uppercase tracking-widest mt-1">Learning</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Projects Bento Grid -->
+<section class="py-24" id="projects">
+<div class="flex justify-between items-end mb-12">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary-fixed-dim">Project_Nodes</h2>
+<p class="text-on-surface-variant font-code-sm text-code-sm mt-2 opacity-70">// Executing visual demonstration of prototypes</p>
+</div>
+</div>
+<div class="grid md:grid-cols-12 gap-gutter">
+<!-- Large Project -->
+<div class="md:col-span-8 group relative overflow-hidden rounded-xl glass-panel">
+<div class="absolute inset-0 bg-[url('placeholder')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-40 group-hover:opacity-60" data-alt="A sleek, futuristic user interface showing a Python terminal integrated with mobile app mockups. Vibrant neon blue lines connect different code blocks in a minimalist workspace. The overall mood is high-tech, precise, and sophisticated, featuring glassmorphic overlays and a deep obsidian background with scanning line effects."></div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="relative p-8 h-full flex flex-col justify-end">
+<div class="flex items-center gap-2 mb-4">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<span class="text-[10px] text-primary-fixed-dim font-label-caps">LIVE_PRODUCTION</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg text-on-surface mb-3">Portfolio Terminal v1</h3>
+<p class="text-on-surface-variant max-w-lg mb-6">A high-performance personal site built with modern web technologies, showcasing a cyberpunk aesthetic and responsive design systems.</p>
+<button class="w-fit px-6 py-2 border border-primary-fixed-dim text-primary-fixed-dim rounded font-label-caps text-label-caps hover:bg-primary-fixed-dim hover:text-on-primary transition-all">VIEW PROJECT</button>
+</div>
+</div>
+<!-- Small Project 1 -->
+<div class="md:col-span-4 group relative overflow-hidden rounded-xl glass-panel">
+<div class="absolute inset-0 bg-[url('placeholder')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-30" data-alt="Close-up of a code editor window with clean, colorful syntax highlighting against a dark background. Next to it is a mobile phone screen displaying a minimalist UI with neon blue accent buttons. The style is modern, technical, and focuses on app development precision with a cyber-protocol aesthetic."></div>
+<div class="relative p-6 h-full flex flex-col justify-end">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">Python Script Suite</h3>
+<p class="text-on-surface-variant text-sm mb-6">A collection of automation tools and scripts designed to simplify everyday file management tasks.</p>
+<button class="w-full py-2 border border-primary-fixed-dim text-primary-fixed-dim rounded font-label-caps text-label-caps hover:bg-primary-fixed-dim hover:text-on-primary transition-all">VIEW PROJECT</button>
+</div>
+</div>
+<!-- Small Project 2 -->
+<div class="md:col-span-4 group relative overflow-hidden rounded-xl glass-panel">
+<div class="absolute inset-0 bg-[url('placeholder')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-30" data-alt="A stylized digital workspace featuring a laptop, a tablet, and professional lighting with purple and blue neon highlights. The screens show various development tools and social media analytics dashboards. The overall aesthetic is professional, futuristic, and represents a thriving online presence and developer persona."></div>
+<div class="relative p-6 h-full flex flex-col justify-end">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">YouTube Hub</h3>
+<p class="text-on-surface-variant text-sm mb-6">Centralized portal for video tutorials and community resources for aspiring Python developers.</p>
+<button class="w-full py-2 border border-primary-fixed-dim text-primary-fixed-dim rounded font-label-caps text-label-caps hover:bg-primary-fixed-dim hover:text-on-primary transition-all">VIEW PROJECT</button>
+</div>
+</div>
+<!-- Medium Project -->
+<div class="md:col-span-8 group relative overflow-hidden rounded-xl glass-panel">
+<div class="absolute inset-0 bg-[url('placeholder')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-40 group-hover:opacity-60" data-alt="An abstract visualization of digital learning and achievement, featuring glowing numbers like '90%+' and app icons floating in a cyber-geometric space. The background is a deep obsidian with soft blue and purple lighting, representing high academic goals and the ambition of becoming a professional app developer."></div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="relative p-8 h-full flex flex-col justify-end">
+<h3 class="font-headline-lg text-headline-lg text-on-surface mb-3">Future App Prototype</h3>
+<p class="text-on-surface-variant max-w-lg mb-6">Current research and development phase for a Flutter-based mobile application focused on student productivity.</p>
+<button class="w-fit px-6 py-2 border border-primary-fixed-dim text-primary-fixed-dim rounded font-label-caps text-label-caps hover:bg-primary-fixed-dim hover:text-on-primary transition-all">VIEW PROJECT</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Goals Section -->
+<section class="py-24" id="goals">
+<div class="glass-panel p-10 rounded-xl relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 font-code-sm text-code-sm text-primary-fixed-dim opacity-20">GOAL_PROTOCOL.v2</div>
+<h2 class="font-headline-lg text-headline-lg text-primary-fixed-dim mb-10">Strategic_Roadmap</h2>
+<div class="space-y-6">
+<div class="flex items-center gap-6 group">
+<div class="flex-none w-10 h-10 rounded-full border border-primary-fixed-dim flex items-center justify-center text-primary-fixed-dim group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-all shadow-[0_0_10px_rgba(71,214,255,0.2)]">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">target</span>
+</div>
+<p class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Score 90%+ in Class 10 Examinations</p>
+</div>
+<div class="flex items-center gap-6 group">
+<div class="flex-none w-10 h-10 rounded-full border border-primary-fixed-dim flex items-center justify-center text-primary-fixed-dim group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-all shadow-[0_0_10px_rgba(71,214,255,0.2)]">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<p class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Learn coding deeply with advanced projects</p>
+</div>
+<div class="flex items-center gap-6 group">
+<div class="flex-none w-10 h-10 rounded-full border border-primary-fixed-dim flex items-center justify-center text-primary-fixed-dim group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-all shadow-[0_0_10px_rgba(71,214,255,0.2)]">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">publish</span>
+</div>
+<p class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Publish independent apps to Play Store</p>
+</div>
+<div class="flex items-center gap-6 group">
+<div class="flex-none w-10 h-10 rounded-full border border-primary-fixed-dim flex items-center justify-center text-primary-fixed-dim group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-all shadow-[0_0_10px_rgba(71,214,255,0.2)]">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+</div>
+<p class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Grow YouTube presence as a tech educator</p>
+</div>
+<div class="flex items-center gap-6 group">
+<div class="flex-none w-10 h-10 rounded-full border border-primary-fixed-dim flex items-center justify-center text-primary-fixed-dim group-hover:bg-primary-fixed-dim group-hover:text-on-primary transition-all shadow-[0_0_10px_rgba(71,214,255,0.2)]">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">school</span>
+</div>
+<p class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Build a world-class developer portfolio</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Contact Section -->
+<section class="py-24" id="contact">
+<div class="grid md:grid-cols-2 gap-16">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary-fixed-dim mb-6">Open_Communication</h2>
+<p class="text-on-surface-variant mb-8">Feel free to reach out for collaborations, questions about my journey, or just to talk about tech. I'm always looking to connect with fellow builders.</p>
+<div class="space-y-6">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 glass-panel flex items-center justify-center text-primary-fixed-dim rounded">
+<span class="material-symbols-outlined">alternate_email</span>
+</div>
+<div>
+<div class="text-[10px] text-primary-fixed-dim font-label-caps uppercase tracking-widest">Protocol Email</div>
+<div class="text-on-surface font-headline-lg-mobile">arun@0xarxn.dev</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 glass-panel flex items-center justify-center text-primary-fixed-dim rounded">
+<span class="material-symbols-outlined">forum</span>
+</div>
+<div>
+<div class="text-[10px] text-primary-fixed-dim font-label-caps uppercase tracking-widest">Instagram Handler</div>
+<div class="text-on-surface font-headline-lg-mobile">@0xarunn</div>
+</div>
+</div>
+</div>
+</div>
+<form class="glass-panel p-8 rounded-xl space-y-6">
+<div class="space-y-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant block">IDENTIFIER_NAME</label>
+<input class="w-full bg-surface-container-low border-b border-outline focus:border-primary-fixed-dim focus:ring-0 text-on-surface placeholder:text-outline/50 transition-all font-code-sm h-12 px-4 rounded-sm" placeholder="Enter your name" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant block">COMMUNICATION_ENDPOINT</label>
+<input class="w-full bg-surface-container-low border-b border-outline focus:border-primary-fixed-dim focus:ring-0 text-on-surface placeholder:text-outline/50 transition-all font-code-sm h-12 px-4 rounded-sm" placeholder="Enter your email" type="email"/>
+</div>
+<div class="space-y-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant block">TRANSMISSION_DATA</label>
+<textarea class="w-full bg-surface-container-low border-b border-outline focus:border-primary-fixed-dim focus:ring-0 text-on-surface placeholder:text-outline/50 transition-all font-code-sm p-4 rounded-sm" placeholder="Write your message here..." rows="4"></textarea>
+</div>
+<button class="w-full py-4 bg-primary-fixed-dim text-on-primary-fixed font-headline-lg-mobile hover:bg-primary-container transition-all shadow-[0_0_15px_rgba(71,214,255,0.3)] neon-border-glow">
+                        SEND_TRANSMISSION
+                    </button>
+</form>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="mt-24 border-t border-outline-variant/20 bg-surface-container-lowest py-12">
+<div class="flex flex-col md:flex-row justify-between items-center px-margin-desktop gap-gutter w-full max-w-container-max mx-auto">
+<div class="text-center md:text-left">
+<div class="font-headline-lg text-headline-lg text-primary-fixed-dim mb-2">0xArxn</div>
+<p class="font-label-caps text-label-caps text-on-tertiary-fixed-variant tracking-widest">© 2024 0xArxn // PROTOCOL_TERMINAL</p>
+</div>
+<div class="flex gap-gutter items-center">
+<a class="text-on-tertiary-fixed-variant hover:text-primary-fixed-dim transition-colors group" href="#">
+<span class="material-symbols-outlined text-2xl">account_circle</span>
+</a>
+<a class="text-on-tertiary-fixed-variant hover:text-primary-fixed-dim transition-colors group" href="https://github.com">
+<span class="material-symbols-outlined text-2xl">code</span>
+</a>
+<a class="text-on-tertiary-fixed-variant hover:text-primary-fixed-dim transition-colors group" href="https://youtube.com">
+<span class="material-symbols-outlined text-2xl">play_circle</span>
+</a>
+<a class="text-on-tertiary-fixed-variant hover:text-primary-fixed-dim transition-colors group" href="mailto:arun@0xarxn.dev">
+<span class="material-symbols-outlined text-2xl">mail</span>
+</a>
+</div>
+</div>
+</footer>
+<script>
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Typing effect logic (already CSS driven, but can re-trigger if needed)
+        const typingElement = document.getElementById('typing-text');
+        const textToType = "Student • Python Learner • Future App Developer";
+        
+        // Re-trigger typing on hover for fun interactivity
+        typingElement.parentElement.addEventListener('mouseenter', () => {
+            typingElement.style.animation = 'none';
+            typingElement.offsetHeight; // trigger reflow
+            typingElement.style.animation = 'typing 3.5s steps(40, end), blink-caret .75s step-end infinite';
+        });
+    </script>
+</body></html>
